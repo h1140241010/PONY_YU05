@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SDGs性別平權 - 情境題｜關卡二</title>
+  <style>
+    :root{
+      --ink:#223045;
+      --muted:#5b6470;
+      --paper:#ffffff;
+      --sky1:#ffe6ef; /* 粉天-上 */
+      --sky2:#ffeef5; /* 粉天-下 */
+      --grass1:#f6fffb; /* 草地-前景偏薄荷 */
+      --grass2:#e9fff7;
+      --hill1:#fbe7ef; /* 丘陵偏粉 */
+      --hill2:#e7f6f1; /* 丘陵偏綠 */
+      --rail:#ffb1c8;
+      --rail-dark:#ff86a9;
+      --wheel-ring1:#ff8fb8; /* 摩天輪粉漸層 */
+      --wheel-ring2:#ff6fa3;
+      --wheel-hub:#fff0f6;
+      --spoke:#ffe2ec;
+      --cab1:#ffb3c6; /* 吊艙三色交錯 */
+      --cab2:#ffd59e;
+      --cab3:#ffe9a8;
+      --booth:#ffd6e6;
+      --booth-accent:#ff9fbf;
+      --balloon1:#ffd3e2;
+      --balloon2:#b8e0ff;
+      --balloon3:#ffe7a3;
+      --ui:#f7f8ff;
+      --accent:#ff7aa2;
+      --accent2:#6aa9ff;
+      --good:#2bb673;
+      --bad:#ff5a76;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;color:var(--ink)}
+
+    header{position:sticky;top:0;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:rgba(255,255,255,.9);backdrop-filter:saturate(1.1) blur(6px);border-bottom:1px solid #f0d7e3}
+    .title{font-weight:900;letter-spacing:.5px}
+    .score{font-weight:800;background:#fff;padding:6px 10px;border:1px solid #f0d7e3;border-radius:999px}
+
+    /* 場景背景（粉彩手繪風） */
+    .park{position:relative;min-height:calc(100svh - 56px);overflow:hidden;background:linear-gradient(var(--sky1) 0 55%, var(--sky2) 55% 56%, var(--grass1) 56% 100%)}
+
+    /* 丘陵與太陽、雲朵（淡化） */
+    .sun{position:absolute;left:8%;top:8%;width:90px;height:90px;border-radius:50%;background:radial-gradient(circle at 30% 30%, #fffbe3 0 40%, #ffe68e 45% 60%, #ffd86a 65% 100%);box-shadow:0 0 60px 10px rgba(255,214,106,.35);opacity:.85}
+    .hill{position:absolute;left:-10%;right:-10%;bottom:0;height:38%;}
+    .hill.back{background:radial-gradient(1200px 240px at 18% 92%, var(--hill1), transparent),radial-gradient(1200px 260px at 84% 94%, var(--hill1), transparent);opacity:.9}
+    .hill.front{background:radial-gradient(1200px 220px at 32% 92%, var(--hill2), transparent),radial-gradient(1200px 240px at 70% 95%, var(--hill2), transparent);opacity:.9}
+    .cloud{position:absolute;top:8%;width:180px;height:70px;background:#fff;border-radius:70px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.06));animation:cloud 36s linear infinite;opacity:.85}
+    .cloud::before,.cloud::after{content:"";position:absolute;background:#fff;border-radius:50px}
+    .cloud::before{width:90px;height:90px;left:18px;top:-30px}
+    .cloud::after{width:130px;height:130px;left:64px;top:-54px}
+    .cloud.slow{animation-duration:48s}
+    @keyframes cloud{0%{transform:translateX(0)}100%{transform:translateX(40px)}}
+
+    /* ===== 粉紅卡通立體風 摩天輪（主角） ===== */
+    .ferris-wrap{position:absolute;left:8%;top:42%;width:340px;height:340px;transform:translateY(-40%)}
+    /* 外圈以兩層漸層 + 內陰影呈現立體感 */
+    .wheel{position:absolute;left:0;top:0;width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 40% 40%, var(--wheel-ring1), var(--wheel-ring2));box-shadow:inset 0 0 0 10px #ffd1e3, inset 0 0 0 18px var(--spoke), 0 10px 30px rgba(255,111,163,.25);animation:spin 25s linear infinite}
+    .hub{position:absolute;left:50%;top:50%;width:46px;height:46px;background:var(--wheel-hub);border:6px solid var(--spoke);border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 2px 0 rgba(255,255,255,.7) inset}
+    .spoke{position:absolute;left:50%;top:50%;width:2px;height:44%;background:var(--spoke);transform-origin:top}
+
+    /* 吊艙容器：隨輪一起旋轉；艙體本身反向旋轉保持直立，並輕微擺動 */
+    .cab-wrap{position:absolute;left:50%;top:50%;width:0;height:0;}
+    .cab{position:absolute;left:-18px;top:-150px;width:56px;height:42px;border-radius:12px 12px 14px 14px;box-shadow:0 4px 0 rgba(0,0,0,.06), 0 10px 20px rgba(0,0,0,.08);border:4px solid #ffd1e3;background:linear-gradient(#fff, #fff5f9);transform-origin:50% 150px;animation:spinReverse 25s linear infinite, sway 2.6s ease-in-out infinite}
+    .cab .cap{position:absolute;left:-6px;top:-10px;width:68px;height:16px;border-radius:10px;background:linear-gradient(180deg, rgba(255,255,255,.95), rgba(255,255,255,.6));border:2px solid #ffd1e3}
+    .cab.pink{background:linear-gradient(#ffd8e6,#ffc1d7)}
+    .cab.yellow{background:linear-gradient(#fff2c9,#ffe29a)}
+    .cab.orange{background:linear-gradient(#ffe0c7,#ffd0a6)}
+
+    @keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+    @keyframes spinReverse{from{transform:rotate(0deg)}to{transform:rotate(-360deg)}}
+    @keyframes sway{0%,100%{transform-origin:50% 150px;filter:drop-shadow(0 4px 0 rgba(0,0,0,.06))}50%{transform-origin:50% 150px;transform:rotate(2deg)}}
+
+    /* ===== 其他設施（淡化成陪襯） ===== */
+    .rail{position:absolute;right:-12%;top:58%;width:64%;height:140px;border:6px solid var(--rail);border-radius:140px/56px;transform:rotate(-10deg);background:transparent;box-shadow:0 4px 0 var(--rail-dark) inset;opacity:.6;filter:saturate(.8)}
+    .car{position:absolute;top:-8px;left:6%;width:18px;height:18px;border-radius:50%;background:var(--accent);animation:ride 7.5s ease-in-out infinite}
+    @keyframes ride{0%{transform:translate(0,0)}25%{transform:translate(20vw,-5vh)}50%{transform:translate(38vw,2vh)}75%{transform:translate(54vw,-6vh)}100%{transform:translate(0,0)}}
+
+    .carousel{position:absolute;left:40%;top:64%;width:240px;height:160px;opacity:.7;filter:saturate(.85)}
+    .carousel .roof{position:absolute;left:0;right:0;top:0;height:0;border-left:120px solid transparent;border-right:120px solid transparent;border-bottom:84px solid #ffd6a8;filter:drop-shadow(0 6px 10px rgba(0,0,0,.08))}
+    .carousel .base{position:absolute;left:10px;right:10px;bottom:0;height:22px;background:#fff;border:3px solid #f4c35a;border-radius:12px}
+    .carousel .pole{position:absolute;top:68px;width:4px;height:70px;background:#f4c35a}
+    .carousel .horse{position:absolute;top:108px;width:36px;height:22px;background:#fff;border:2px solid #f4c35a;border-radius:12px 12px 10px 10px;transform:skewX(-6deg)}
+
+    .booth{position:absolute;right:6%;top:66%;width:200px;height:130px;opacity:.7;filter:saturate(.85)}
+    .booth .roof{height:30px;background:repeating-linear-gradient(90deg,var(--booth),var(--booth) 24px,#fff 24px,#fff 48px);border-radius:10px 10px 0 0;border:3px solid var(--booth-accent);border-bottom:none}
+    .booth .body{height:100px;background:#fff;border:3px solid var(--booth-accent);border-top:none;border-radius:0 0 12px 12px}
+
+    .balloon{position:absolute;width:22px;height:28px;background:var(--balloon1);border-radius:50% 50% 45% 45%;box-shadow:inset 0 -4px 0 rgba(0,0,0,.06);animation:float 6s ease-in-out infinite;opacity:.7}
+    .balloon::after{content:"";position:absolute;left:50%;top:28px;width:2px;height:34px;background:#bbb;transform:translateX(-50%)}
+    .balloon.b2{background:var(--balloon2);animation-duration:7s}
+    .balloon.b3{background:var(--balloon3);animation-duration:5.5s}
+    @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+
+    /* 花朵（題組入口） */
+    .flower{position:absolute;width:80px;height:80px;cursor:pointer;transition:transform .15s ease, opacity .2s ease;}
+    .flower:hover{transform:scale(1.08)}
+    .flower svg{width:100%;height:100%}
+    .flower.done{opacity:.35;pointer-events:none}
+
+    /* 對話框 / 拖放面板 */
+    .backdrop{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+    .panel{width:min(860px,100%);background:#fff;border-radius:18px;border:1px solid #f0d7e3;box-shadow:0 20px 60px rgba(0,0,0,.18);overflow:hidden}
+    .panel header{position:unset;background:#fff7fb;border-bottom:1px solid #f0d7e3}
+    .panel .content{padding:16px}
+
+    .bins{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+    .bin{min-height:150px;border:2px dashed #f3c4d6;border-radius:12px;padding:10px;background:#fff}
+    .bin h4{margin:0 0 8px;font-size:14px;color:#334}
+
+    .items{display:flex;flex-wrap:wrap;gap:8px}
+    .card{user-select:none;padding:10px 12px;border-radius:999px;border:1px solid #f0d7e3;background:linear-gradient(135deg,#fff,#fff6fb);cursor:grab}
+    .card.dragging{opacity:.6}
+
+    .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 14px;border-radius:999px;display:none}
+
+    .actions{display:flex;justify-content:flex-end;gap:8px;padding:12px 16px;background:#fff8fb;border-top:1px solid #f0d7e3}
+    .btn{border:none;padding:10px 14px;border-radius:12px;font-weight:800;cursor:pointer}
+    .btn.secondary{background:#ffe5f0}
+    .btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff}
+
+    /* 結果 */
+    .result{position:fixed;inset:0;display:none;place-items:center;background:rgba(0,0,0,.5);z-index:40;padding:16px}
+    .result-card{width:min(520px,100%);background:#fff;padding:20px;border-radius:20px;border:1px solid #f0d7e3;text-align:center}
+    .badge{display:inline-block;padding:6px 10px;border-radius:999px;border:1px solid #f0d7e3;background:#fff3f8;margin-bottom:6px}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title">SDGs性別平權 - 情境題</div>
+    <div class="score" id="score">答對：0 / 6</div>
+  </header>
+
+  <main class="park" id="park" aria-label="遊樂園地圖，點擊花朵開始作答">
+    <!-- 背景裝飾 -->
+    <div class="sun"></div>
+    <div class="cloud" style="left:10%"></div>
+    <div class="cloud slow" style="left:36%;top:12%"></div>
+    <div class="cloud" style="left:68%;top:9%"></div>
+    <div class="hill back"></div>
+    <div class="hill front"></div>
+
+    <!-- 立體粉紅摩天輪（主角） -->
+    <div class="ferris-wrap">
+      <div class="wheel">
+        <div class="spoke" style="transform:translate(-50%,-100%) rotate(0deg)"></div>
+        <div class="spoke" style="transform:translate(-50%,-100%) rotate(45deg)"></div>
+        <div class="spoke" style="transform:translate(-50%,-100%) rotate(90deg)"></div>
+        <div class="spoke" style="transform:translate(-50%,-100%) rotate(135deg)"></div>
+        <div class="spoke" style="transform:translate(-50%,-100%) rotate(180deg)"></div>
+        <div class="spoke" style="transform:translate(-50%,-100%) rotate(225deg)"></div>
+        <div class="spoke" style="transform:translate(-50%,-100%) rotate(270deg)"></div>
+        <div class="spoke" style="transform:translate(-50%,-100%) rotate(315deg)"></div>
+        <div class="hub"></div>
+
+        <!-- 8 組吊艙：容器跟著輪旋轉，艙本體反向旋轉保持直立並微晃 -->
+        <div class="cab-wrap" style="transform:rotate(0deg)"><div class="cab pink"><div class="cap"></div></div></div>
+        <div class="cab-wrap" style="transform:rotate(45deg)"><div class="cab yellow"><div class="cap"></div></div></div>
+        <div class="cab-wrap" style="transform:rotate(90deg)"><div class="cab orange"><div class="cap"></div></div></div>
+        <div class="cab-wrap" style="transform:rotate(135deg)"><div class="cab pink"><div class="cap"></div></div></div>
+        <div class="cab-wrap" style="transform:rotate(180deg)"><div class="cab yellow"><div class="cap"></div></div></div>
+        <div class="cab-wrap" style="transform:rotate(225deg)"><div class="cab orange"><div class="cap"></div></div></div>
+        <div class="cab-wrap" style="transform:rotate(270deg)"><div class="cab pink"><div class="cap"></div></div></div>
+        <div class="cab-wrap" style="transform:rotate(315deg)"><div class="cab yellow"><div class="cap"></div></div></div>
+      </div>
+    </div>
+
+    <!-- 其他設施（陪襯、低飽和） -->
+    <div class="rail"><div class="car"></div></div>
+    <div class="carousel">
+      <div class="roof"></div>
+      <div class="pole" style="left:60px"></div>
+      <div class="pole" style="left:120px"></div>
+      <div class="pole" style="left:180px"></div>
+      <div class="horse" style="left:48px"></div>
+      <div class="horse" style="left:108px"></div>
+      <div class="horse" style="left:168px"></div>
+      <div class="base"></div>
+    </div>
+    <div class="booth"><div class="roof"></div><div class="body"></div></div>
+
+    <div class="balloon" style="left:58%;top:16%"></div>
+    <div class="balloon b2" style="left:62%;top:20%"></div>
+    <div class="balloon b3" style="left:66%;top:18%"></div>
+
+    <!-- 花朵（3 組隨機放置在下半部） -->
+    <div class="flower" data-group="0" aria-label="題組 1"></div>
+    <div class="flower" data-group="1" aria-label="題組 2"></div>
+    <div class="flower" data-group="2" aria-label="題組 3"></div>
+  </main>
+
+  <!-- 題組面板 -->
+  <div class="backdrop" id="dialog">
+    <div class="panel" role="dialog" aria-modal="true">
+      <header>
+        <div class="title" id="dlgTitle">情境題</div>
+        <div class="score" id="miniScore">0 / 6</div>
+      </header>
+      <div class="content">
+        <p id="prompt" style="margin:.4em 0 1em;color:var(--muted)">將句子拖曳到正確的框中。</p>
+        <div class="items" id="items"></div>
+        <div class="bins">
+          <div class="bin" id="bin-eq" data-accept="equal" aria-label="性別平等 區">
+            <h4>性別平等 ✅</h4>
+            <div class="items" id="hold-eq"></div>
+          </div>
+          <div class="bin" id="bin-uneq" data-accept="unequal" aria-label="不平等 區">
+            <h4>不平等 ❌</h4>
+            <div class="items" id="hold-uneq"></div>
+          </div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn secondary" id="btnReset">重置本題組</button>
+        <button class="btn primary" id="btnSubmit">提交</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <!-- 結果 -->
+  <div class="result" id="result">
+    <div class="result-card">
+      <div class="badge" id="finalBadge">成績</div>
+      <h2 id="finalTitle">—</h2>
+      <p id="finalText" style="color:#445">—</p>
+      <div class="actions" id="finalActions"></div>
+    </div>
+  </div>
+
+  <script>
+    // ==== 題組資料：每組 2 題，共 6 題 ====
+    const GROUPS = [
+      {
+        title: '學校情境',
+        prompt: '班上討論報告時，請拖曳到正確的框',
+        items: [
+          { text: '依興趣與能力分工，不以性別決定誰做簡報', type: 'equal' },
+          { text: '女生應該做紀錄、男生來發表', type: 'unequal' },
+        ]
+      },
+      {
+        title: '職場情境',
+        prompt: '公司制度與互動',
+        items: [
+          { text: '同工同酬與透明薪資等制度', type: 'equal' },
+          { text: '育兒請假只開放女性員工', type: 'unequal' },
+        ]
+      },
+      {
+        title: '家庭情境',
+        prompt: '家務與照顧分工',
+        items: [
+          { text: '家務依溝通協調與時間彈性共同分擔', type: 'equal' },
+          { text: '誰是女性誰做家事', type: 'unequal' },
+        ]
+      }
+    ];
+
+    // 狀態
+    const state = { correct: 0, total: 6, doneGroup: [false,false,false], current: null };
+
+    const els = {
+      score: document.getElementById('score'),
+      miniScore: document.getElementById('miniScore'),
+      flowers: [...document.querySelectorAll('.flower')],
+      dialog: document.getElementById('dialog'),
+      dlgTitle: document.getElementById('dlgTitle'),
+      prompt: document.getElementById('prompt'),
+      items: document.getElementById('items'),
+      binEq: document.getElementById('hold-eq'),
+      binUn: document.getElementById('hold-uneq'),
+      btnSubmit: document.getElementById('btnSubmit'),
+      btnReset: document.getElementById('btnReset'),
+      toast: document.getElementById('toast'),
+      result: document.getElementById('result'),
+      finalBadge: document.getElementById('finalBadge'),
+      finalTitle: document.getElementById('finalTitle'),
+      finalText: document.getElementById('finalText'),
+      finalActions: document.getElementById('finalActions'),
+    };
+
+    // 產生 3 朵花（內嵌 SVG）並隨機放置在下半部 (58%~86% 高度, 6%~88% 寬度)
+    function placeFlowers(){
+      els.flowers.forEach((f,i)=>{
+        f.innerHTML = flowerSVG(i);
+        const top = rand(58, 86);
+        const left = rand(6, 88);
+        f.style.top = top + '%';
+        f.style.left = left + '%';
+        f.addEventListener('click', ()=>openGroup(i));
+      });
+    }
+
+    function flowerSVG(i){
+      const hue = 330 + i*30; // 不同色調
+      return `<svg viewBox="0 0 100 100" aria-hidden="true">
+        <defs>
+          <radialGradient id="g${i}" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="hsl(${hue} 90% 97%)"/>
+            <stop offset="100%" stop-color="hsl(${hue} 80% 72%)"/>
+          </radialGradient>
+        </defs>
+        <g>
+          <circle cx="50" cy="50" r="12" fill="#ffd166"/>
+          ${[0,72,144,216,288].map(a=>`<circle cx="50" cy="20" r="18" fill="url(#g${i})" transform="rotate(${a},50,50) translate(0,0)"/>`).join('')}
+          <circle cx="50" cy="50" r="6" fill="#ff9fbf"/>
+        </g>
+      </svg>`;
+    }
+
+    // 開啟題組
+    function openGroup(i){
+      if(state.doneGroup[i]) return;
+      state.current = i;
+      const g = GROUPS[i];
+      els.dlgTitle.textContent = `題組 ${i+1}｜${g.title}`;
+      els.prompt.textContent = g.prompt;
+      els.items.innerHTML = '';
+      els.binEq.innerHTML = '';
+      els.binUn.innerHTML = '';
+
+      g.items.forEach((it)=>{
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.draggable = true;
+        card.dataset.type = it.type;
+        card.textContent = it.text;
+        bindDrag(card);
+        els.items.appendChild(card);
+      });
+
+      bindDropZone(document.getElementById('bin-eq'));
+      bindDropZone(document.getElementById('bin-uneq'));
+
+      els.miniScore.textContent = `${state.correct} / ${state.total}`;
+      els.dialog.style.display = 'flex';
+    }
+
+    // 拖曳
+    function bindDrag(el){
+      el.addEventListener('dragstart', e=>{
+        e.dataTransfer.setData('text/plain', el.dataset.type);
+        el.classList.add('dragging');
+      });
+      el.addEventListener('dragend', ()=> el.classList.remove('dragging'));
+    }
+
+    function bindDropZone(zone){
+      zone.addEventListener('dragover', e=> e.preventDefault());
+      zone.addEventListener('drop', e=>{
+        e.preventDefault();
+        const dragging = document.querySelector('.card.dragging');
+        if(dragging){ (zone.querySelector('.items')||zone).appendChild(dragging); }
+      });
+    }
+
+    // 提交判分
+    els.btnSubmit.addEventListener('click', ()=>{
+      const placed = [...els.binEq.children, ...els.binUn.children].filter(n=>n.classList?.contains('card')).length;
+      if(placed < 2){ return toast('請把 2 張卡片都拖到下方的箱子中'); }
+
+      let correctGain = 0;
+      [...els.binEq.children].forEach(card=>{ if(card.dataset.type==='equal') correctGain++; });
+      [...els.binUn.children].forEach(card=>{ if(card.dataset.type==='unequal') correctGain++; });
+
+      if(correctGain === 2){
+        state.correct += 2;
+        toast('你答對囉！🎉');
+        const f = document.querySelector(`.flower[data-group="${state.current}"]`);
+        f.classList.add('done');
+        state.doneGroup[state.current] = true;
+        els.dialog.style.display = 'none';
+        updateScore();
+        maybeFinish();
+      } else {
+        toast('你答錯了，請再試一次！');
+      }
+    });
+
+    // 重置本題組
+    els.btnReset.addEventListener('click', ()=>{
+      if(state.current==null) return;
+      const g = GROUPS[state.current];
+      els.items.innerHTML = '';
+      els.binEq.innerHTML = '';
+      els.binUn.innerHTML = '';
+      g.items.forEach(it=>{
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.draggable = true;
+        card.dataset.type = it.type;
+        card.textContent = it.text;
+        bindDrag(card);
+        els.items.appendChild(card);
+      });
+    });
+
+    function updateScore(){
+      els.score.textContent = `答對：${state.correct} / ${state.total}`;
+      els.miniScore.textContent = `${state.correct} / ${state.total}`;
+    }
+
+    function maybeFinish(){
+      if(state.doneGroup.every(Boolean)){
+        const c = state.correct; // 0~6
+        let level, desc;
+        if(c <= 3){ level = '再加油'; desc = '多練習辨識語句中的偏見與友善表達～'; }
+        else if(c <= 5){ level = '進步中'; desc = '不錯喔！再努力就能成為平權達人！'; }
+        else { level = '平權達人'; desc = '太厲害了！你已熟悉性別平等的關鍵觀念。'; }
+
+        const actions = els.finalActions;
+        document.getElementById('finalBadge').textContent = `成績：${c} / 6`;
+        document.getElementById('finalTitle').textContent = level;
+        document.getElementById('finalText').textContent = desc;
+        actions.innerHTML = '';
+
+        if(level === '平權達人'){
+          const a = document.createElement('a');
+          a.href = 'certificate.html';
+          a.textContent = '下載學習證書';
+          a.className = 'btn primary';
+          a.style.textDecoration='none';
+          actions.appendChild(a);
+        } else {
+          const retry = document.createElement('button');
+          retry.className = 'btn primary';
+          retry.textContent = '再次挑戰';
+          retry.addEventListener('click', ()=> location.reload());
+          actions.appendChild(retry);
+        }
+
+        els.result.style.display = 'grid';
+      }
+    }
+
+    function toast(msg){
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      setTimeout(()=> t.style.display = 'none', 1200);
+    }
+
+    function rand(min,max){ return Math.floor(Math.random()*(max-min+1))+min; }
+
+    // 初始化
+    placeFlowers();
+    updateScore();
+  </script>
+</body>
+</html>
